@@ -1,5 +1,7 @@
 # MCP-Server von Rillsoft Project
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rillsoft-rillsoft-project-mcp-18695bd4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rillsoft-rillsoft-project-mcp-18695bd4)
+
 [English](README.md)
 
 Rillsoft AI ist der KI-Zugang zu Rillsoft Project, der Speziallösung für

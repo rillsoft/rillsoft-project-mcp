@@ -1,5 +1,7 @@
 # Rillsoft Project MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-rillsoft-rillsoft-project-mcp-18695bd4/badge.svg)](https://www.tensorblock.co/mcp/servers/github-rillsoft-rillsoft-project-mcp-18695bd4)
+
 [Deutsch](README.de.md)
 
 Rillsoft AI is the AI gateway to Rillsoft Project, the specialist solution for
