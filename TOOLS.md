@@ -1,8 +1,8 @@
 # Tool catalogue
 
-Generated from `tools/list` of Rillsoft Project **10.0.626.0** on 2026-10-17 (MCP protocol `2025-06-18`) by `scripts/generate_tools.py`. Do not edit by hand – the running program is the contract; what `tools/list` of your installation returns applies.
+Generated from `tools/list` of Rillsoft Project **11.0.631.0** on 2026-12-26 (MCP protocol `2025-06-18`) by `scripts/generate_tools.py`. Do not edit by hand – the running program is the contract; what `tools/list` of your installation returns applies.
 
-118 tools: 37 read-only, 81 writing (of which 38 marked destructive). Names, titles, descriptions and parameters are English in every language build. Undo, read-only mode, errors and sessions: [Developers: the MCP server contract](https://rillsoft.ai/en/developers/). Output schemas are part of `tools/list` and not repeated here; the repository keeps them in [`tools-output-schemas.json`](tools-output-schemas.json) next to [`tools-list.json`](tools-list.json).
+124 tools: 42 read-only, 82 writing (of which 37 marked destructive). Names, titles, descriptions and parameters are English in every language build. Undo, read-only mode, errors and sessions: [Developers: the MCP server contract](https://rillsoft.ai/en/developers/). Output schemas are part of `tools/list` and not repeated here; the repository keeps them in [`tools-output-schemas.json`](tools-output-schemas.json) next to [`tools-list.json`](tools-list.json).
 
 **Access** follows the tool annotations: *read-only* (`readOnlyHint`), *write*, *write, destructive* (`destructiveHint`). **Parameters** marked \* are required.
 
@@ -12,16 +12,16 @@ Tools with `_ris_` in their name work on projects, portfolios, resource pools, d
 
 ## Contents
 
-- [Projects and files](#projects-and-files) (20)
+- [Projects and files](#projects-and-files) (21)
 - [Structure: subprojects, elements and outline](#structure-subprojects-elements-and-outline) (11)
-- [Tasks, assignments and progress](#tasks-assignments-and-progress) (19)
-- [Resources and resource pool](#resources-and-resource-pool) (18)
+- [Tasks, assignments and progress](#tasks-assignments-and-progress) (14)
+- [Resources and resource pool](#resources-and-resource-pool) (25)
 - [Calendars](#calendars) (6)
-- [Baselines and variance](#baselines-and-variance) (5)
+- [Baselines and variance](#baselines-and-variance) (4)
 - [Analysis](#analysis) (2)
 - [Portfolios](#portfolios) (8)
 - [RIS documents and folders](#ris-documents-and-folders) (10)
-- [View, window and session](#view-window-and-session) (19)
+- [View, window and session](#view-window-and-session) (23)
 
 ## Projects and files
 
@@ -29,7 +29,7 @@ Tools with `_ris_` in their name work on projects, portfolios, resource pools, d
 |---|---|---|
 | [`rillsoft_project_conflict_list`](#rillsoft_project_conflict_list) | List conflicts | read-only |
 | [`rillsoft_project_create`](#rillsoft_project_create) | Create project | write, destructive |
-| [`rillsoft_project_file_export_xml`](#rillsoft_project_file_export_xml) | Export project as RIS XML | write, destructive |
+| [`rillsoft_project_dates_derive`](#rillsoft_project_dates_derive) | Take project dates from tasks | write |
 | [`rillsoft_project_file_open`](#rillsoft_project_file_open) | Open project file | write, destructive |
 | [`rillsoft_project_file_save`](#rillsoft_project_file_save) | Save project file | write, destructive |
 | [`rillsoft_project_file_save_as`](#rillsoft_project_file_save_as) | Save project file as | write, destructive |
@@ -40,19 +40,20 @@ Tools with `_ris_` in their name work on projects, portfolios, resource pools, d
 | [`rillsoft_project_ris_open`](#rillsoft_project_ris_open) | Open RIS project | write, destructive |
 | [`rillsoft_project_ris_save`](#rillsoft_project_ris_save) | Save RIS project | write, destructive |
 | [`rillsoft_project_ris_save_as`](#rillsoft_project_ris_save_as) | Save RIS project as | write, destructive |
-| [`rillsoft_project_sort`](#rillsoft_project_sort) | Reorder elements | write |
+| [`rillsoft_project_sort`](#rillsoft_project_sort) | Sort elements | write |
 | [`rillsoft_project_status_date_reschedule`](#rillsoft_project_status_date_reschedule) | Reschedule at status date | write |
 | [`rillsoft_project_status_date_set`](#rillsoft_project_status_date_set) | Set status date | write |
-| [`rillsoft_project_team_preference_remove`](#rillsoft_project_team_preference_remove) | Remove preferred team | write, destructive |
-| [`rillsoft_project_team_preference_set`](#rillsoft_project_team_preference_set) | Set preferred team | write |
+| [`rillsoft_project_team_preference_remove`](#rillsoft_project_team_preference_remove) | Remove from preferred teams | write, destructive |
+| [`rillsoft_project_team_preference_set`](#rillsoft_project_team_preference_set) | Add to preferred teams | write |
 | [`rillsoft_project_tree_get`](#rillsoft_project_tree_get) | Read project | read-only |
 | [`rillsoft_project_update`](#rillsoft_project_update) | Set project properties | write |
+| [`rillsoft_project_xml_export`](#rillsoft_project_xml_export) | Export project as RIS XML | write, destructive |
 
 ### rillsoft_project_conflict_list
 
-**List conflicts** · read-only · Parameters: `category`
+**List conflicts** · read-only · Parameters: `category`, `rootUuids`, `summaryOnly`
 
-Reads the six conflict lists of the info sheet as a flat YAML report: delayed (tasks lagging behind the status date), overload (overallocated resources), resourceLoss (failed resources), unassigned (unassigned resources), partiallyAssigned (partially assigned resources) and crossProjectDependencies (cross-project dependencies together with their float). The same selection as the tabs of that sheet; one task can appear in several lists. Numbers in hours, dates as everywhere else. Read-only, no undo step.
+Reads the six conflict lists of the info sheet as a flat YAML report: delayed (tasks lagging behind the status date), overload (overallocated resources - each entry names them under resources[]: employeeId, machineId, employeeRoleId or machineRoleId, teamId as in teamAssignments[], personId for a person as a whole, the window from-to inside the task in which the resource is loaded above its limit - 100 % of the own working time for a person or machine, the capacity for a team - and the taskUuids of the open project that load it there), resourceLoss (failed resources), unassigned (unassigned resources), partiallyAssigned (partially assigned resources) and crossProjectDependencies (cross-project dependencies together with their float). The same selection as the tabs of that sheet; one task can appear in several lists. Numbers in hours, dates as everywhere else. On a large portfolio, start with summaryOnly:true to see how many entries each category holds, then read parts with category or rootUuids. Only the counters, together with what is open and whether it is saved, come in one small answer from rillsoft_session_state_get. Read-only, no undo step.
 
 ### rillsoft_project_create
 
@@ -60,11 +61,11 @@ Reads the six conflict lists of the info sheet as a flat YAML report: delayed (t
 
 Creates a new empty project and replaces the one that is open. With unsaved changes pending, discardChanges:true is required. Opening an existing file goes through rillsoft_project_file_open. The command history starts over, so this call cannot be undone.
 
-### rillsoft_project_file_export_xml
+### rillsoft_project_dates_derive
 
-**Export project as RIS XML** · write, destructive · Parameters: `path`\*, `overwrite`
+**Take project dates from tasks** · write · Parameters: –
 
-Writes the open project into an .xml file in exactly the form the Rillsoft Integration Server receives on upload (rillprj version 13, UTF-8, stylesheet instruction). This is not the older 'save as XML' of the File menu, which follows its own settings. Where that file exists already, overwrite:true is required. The project itself is not touched - neither its path nor its saved state changes - and a portfolio is refused. No undo step.
+Sets start and finish of the main project to the earliest start and the latest finish of all its tasks - the same function as 'Take over' in the schedule menu of the project. Without tasks the finish becomes the start. A status date before the new start moves up to it. Task dates stay untouched, nothing is rescheduled. Subprojects keep their own dates; rillsoft_subproject_dates_derive does the same for them. Refused in a portfolio, as in the user interface. One undo step.
 
 ### rillsoft_project_file_open
 
@@ -124,11 +125,11 @@ Writes the open project back to the Rillsoft Integration Server as a new version
 
 **Save RIS project as** · write, destructive · Parameters: `folderId`\*, `notes`, `template`
 
-Stores the open single project - new, a local file or a project of the server - as a new project in a folder of the logged-in client on the Rillsoft Integration Server. Creates one new project with version 1 per call, even when called twice. The document becomes that server project afterwards: rillsoft_project_ris_save writes further versions, a former file path no longer applies; the command history is kept. The new project is held in the optimistic lock mode; reopen it with rillsoft_project_ris_open lock:pessimistic to lock it. A portfolio is refused; a local copy is written through rillsoft_project_file_save_as. Runs with the login of the desktop session and never asks for credentials. No undo step.
+Stores the open single project - new, a local file or a project of the server - as a separate new project (version 1) in a folder of the logged-in client on the Rillsoft Integration Server; to save a new version of the project the document was opened from, use rillsoft_project_ris_save instead. Creates one new project per call, even when called twice. The document becomes that server project afterwards: rillsoft_project_ris_save writes further versions, a former file path no longer applies; the command history is kept. The new project is held in the optimistic lock mode; reopen it with rillsoft_project_ris_open lock:pessimistic to lock it. A portfolio is refused; a local copy is written through rillsoft_project_file_save_as. Runs with the login of the desktop session and never asks for credentials. No undo step.
 
 ### rillsoft_project_sort
 
-**Reorder elements** · write · Parameters: `criterion`\*
+**Sort elements** · write · Parameters: `criterion`\*
 
 Reorders the elements of the project - the same ordering function as the 'Order by ...' menu. What gets reassigned are the WBS codes; task numbers stay untouched (use rillsoft_project_renumber for those). It acts on the main project and on every subproject; in a portfolio on the portfolio and every project, as the menu does. One undo step.
 
@@ -146,49 +147,55 @@ Sets the status date of the project without recomputing anything. Moving unfinis
 
 ### rillsoft_project_team_preference_remove
 
-**Remove preferred team** · write, destructive · Parameters: `teamId`\*, `projectUuid`
+**Remove from preferred teams** · write, destructive · Parameters: `teamId`\*, `projectUuid`
 
-Takes the preferred team of a project or subproject back out. The counterpart of rillsoft_project_team_preference_set. An inherited preferred team is removed at the pack that carries it; under preferredTeams[] rillsoft_project_tree_get shows only the entries a pack carries itself. Where the project or subproject does not carry that team, the call fails rather than reporting a silent success. In a portfolio projectUuid names a project or a subproject inside it, as in a single project; an empty projectUuid - the portfolio itself - is refused. One undo step.
+Takes a team back out of the preferred teams of a project or subproject. The counterpart of rillsoft_project_team_preference_set. A team inherited from above is removed at the pack that carries it; under preferredTeams[] rillsoft_project_tree_get shows only the entries a pack carries itself. Where the project or subproject does not carry that team, the call fails rather than reporting a silent success. In a portfolio projectUuid names a project or a subproject inside it, as in a single project; an empty projectUuid - the portfolio itself - is refused. One undo step.
 
 ### rillsoft_project_team_preference_set
 
-**Set preferred team** · write · Parameters: `teamId`\*, `projectUuid`
+**Add to preferred teams** · write · Parameters: `teamId`\*, `projectUuid`
 
-Marks a team as the preferred team of a project or subproject. This is not an assignment but a preference, carrying neither utilization nor productivity: it is inherited by every subproject below, it presets the team filter in rillsoft_task_resource_candidate_list and in the dialogs, and it narrows the supply in the capacity view split by project. projectUuid addresses the main project (empty) or any subproject. Read it back through rillsoft_project_tree_get (preferredTeams[]). Team assignments on individual tasks do not exist in this contract; people are assigned through rillsoft_task_employee_assignment_set. In a portfolio projectUuid names a project or a subproject inside it, as in a single project; the portfolio itself carries no preferred team (the user interface offers none there), so an empty projectUuid is refused. One undo step.
+Adds a team to the preferred teams of a project or subproject. The preferred teams are not an assignment but a preference, carrying neither utilization nor productivity: they are inherited by every subproject below, they preset the team filter in rillsoft_task_resource_assignment_candidate_list and in the dialogs, and they narrow the supply in the capacity view split by project (not when it is grouped by project category, status or customer without the project level). projectUuid addresses the main project (empty) or any subproject. Read it back through rillsoft_project_tree_get (preferredTeams[]). Team assignments on individual tasks do not exist in this contract; people are assigned through rillsoft_task_resource_assignment_set. In a portfolio projectUuid names a project or a subproject inside it, as in a single project; the portfolio itself carries no preferred teams (the user interface offers none there), so an empty projectUuid is refused. One undo step.
 
 ### rillsoft_project_tree_get
 
-**Read project** · read-only · Parameters: `includePositionRange`
+**Read project** · read-only · Parameters: `depth`, `includePositionRange`, `rootUuids`
 
-Use this to read tasks and dependencies: it returns the whole project as a tree - key data including the status date, subprojects, tasks (UUID, WBS, computed dates, milestone and critical flags, progress and effort) and every dependency. There is no separate task list tool; this is the read path for them. Read-only, no undo step. Each task carries four assignment arrays: assignments[] (roles), employeeAssignments[], machineRoleAssignments[] and machineAssignments[] - empty where the task holds nothing of that resource type. Where several tasks use one machine or machine role together, it appears in none of those arrays but in sharedAssignments[] (type, id, name, quantity, utilization, sharedTaskUuids[] holding the UUIDs of the other tasks involved); that field is absent where the task shares nothing. A task with sameRow:true is drawn on one display row together with its WBS predecessor. With includePositionRange:true the position range per task is reported as well. Beware: the critical field is not a float indicator.
+Use this to read tasks and dependencies: it returns the whole project as a tree - key data including the status date, subprojects, tasks (UUID, WBS, computed dates, milestone and critical flags, progress and effort) and every dependency. There is no separate task list tool; this is the read path for them. Read-only, no undo step. Each task carries four assignment arrays: assignments[] (roles), employeeAssignments[], machineRoleAssignments[] and machineAssignments[] - empty where the task holds nothing of that resource type. Where several tasks use one machine or machine role together, it appears in none of those arrays but in sharedAssignments[] (type, id, name, quantity, utilization, sharedTaskUuids[] holding the UUIDs of the other tasks involved); that field is absent where the task shares nothing. A task with sameRow:true is drawn on one display row together with its WBS predecessor. With includePositionRange:true the position range per task is reported as well. Beware: the critical field is not a float indicator. A large portfolio can exceed the size limit of one answer: start with depth:1 to list its projects, then read parts with rootUuids; an answer above the limit is refused with response_too_large, which lists the child elements with their sizes.
 
 ### rillsoft_project_update
 
 **Set project properties** · write · Parameters: `calendarId`, `categoryId`, `color`, `customerId`, `durationStepUnit`, `dynamicRedistribution`, `effortEditable`, `finish`, `fixed`, `name`, `outputQuantityEditable`, `planningVariant`, `primaryColor`, `priority`, `quantityStepUnit`, `schedulingMode`, `start`, `statusId`, `timeStepMinutes`, `validationMode`
 
-Sets properties of the main project: key data (name, start, finish, fixing), calendar and color, the master-data references category, status, customer, priority and plan variant, plus scheduling mode, input step widths and the two metric switches. This changes the period of the project, not the time scale of the display (use rillsoft_timescale_apply for that). Subprojects go through rillsoft_subproject_update. One undo step.
+Sets properties of the main project: key data (name, start, finish, fixing), calendar and color, the master-data references category, status, customer, priority and plan variant, plus scheduling mode, input step widths and the two metric switches. This changes the period of the project, not the time scale of the display (use rillsoft_view_timescale_apply for that); fitting start and finish to the tasks goes through rillsoft_project_dates_derive. Subprojects go through rillsoft_subproject_update. One undo step.
+
+### rillsoft_project_xml_export
+
+**Export project as RIS XML** · write, destructive · Parameters: `path`\*, `overwrite`
+
+Writes the open project into an .xml file in exactly the form the Rillsoft Integration Server receives on upload (rillprj version 13, UTF-8, stylesheet instruction). This is not the older 'save as XML' of the File menu, which follows its own settings. Where the file at path exists already, the call is refused and the file stays as it is; with overwrite:true it is replaced as a whole. The project itself is not touched - neither its path nor its saved state changes - and a portfolio is refused. No undo step.
 
 ## Structure: subprojects, elements and outline
 
 | Tool | Title | Access |
 |---|---|---|
-| [`rillsoft_element_delete`](#rillsoft_element_delete) | Delete element | write, destructive |
+| [`rillsoft_element_fixed_list`](#rillsoft_element_fixed_list) | List fixed elements | read-only |
 | [`rillsoft_element_move`](#rillsoft_element_move) | Move element | write |
 | [`rillsoft_element_reorder`](#rillsoft_element_reorder) | Reorder children | write |
 | [`rillsoft_element_subproject_group`](#rillsoft_element_subproject_group) | Group elements into subproject | write |
-| [`rillsoft_fixed_element_list`](#rillsoft_fixed_element_list) | List fixed elements | read-only |
-| [`rillsoft_outline_apply`](#rillsoft_outline_apply) | Apply outline state | read-only |
-| [`rillsoft_outline_get`](#rillsoft_outline_get) | Read outline state | read-only |
-| [`rillsoft_outline_row_apply`](#rillsoft_outline_row_apply) | Apply outline state of one row | read-only |
 | [`rillsoft_subproject_create`](#rillsoft_subproject_create) | Create subproject | write |
+| [`rillsoft_subproject_dates_derive`](#rillsoft_subproject_dates_derive) | Take subproject dates from tasks | write |
 | [`rillsoft_subproject_delete`](#rillsoft_subproject_delete) | Delete subproject | write, destructive |
 | [`rillsoft_subproject_update`](#rillsoft_subproject_update) | Update subproject | write |
+| [`rillsoft_view_outline_apply`](#rillsoft_view_outline_apply) | Apply outline state | read-only |
+| [`rillsoft_view_outline_get`](#rillsoft_view_outline_get) | Read outline state | read-only |
+| [`rillsoft_view_outline_row_apply`](#rillsoft_view_outline_row_apply) | Apply outline state of one row | read-only |
 
-### rillsoft_element_delete
+### rillsoft_element_fixed_list
 
-**Delete element** · write, destructive · Parameters: `uuid`\*
+**List fixed elements** · read-only · Parameters: –
 
-Deletes a task or a subproject, together with its dependencies respectively its content. Here element means a task or a subproject - this is the generic way that takes either. Where you know which of the two you have, rillsoft_task_delete and rillsoft_subproject_delete say so in the name and refuse the other kind. The main project cannot be deleted. One undo step.
+Lists every fixed element of the project - an element here being a task, a milestone or a subproject - whose dates are pinned. These are exactly the elements rillsoft_project_reschedule leaves in place - to reschedule a project freely, release them first through rillsoft_task_update or rillsoft_subproject_update with fixed:false. projectFixed reports the same for the main project. Read-only, no undo step.
 
 ### rillsoft_element_move
 
@@ -208,47 +215,47 @@ Reorders every direct child of a subproject completely and deterministically; a 
 
 Creates a subproject and pulls the named elements into it - an element being a task or a subproject. This groups elements that already exist; creating an empty subproject goes through rillsoft_subproject_create. In a portfolio the elements must lie inside a project - at portfolio level a new subproject would be a project, which the user interface does not offer either. One undo step, which takes the new subproject away again as well. The answer names the new subproject (uuid, wbs) and the elements that were moved.
 
-### rillsoft_fixed_element_list
-
-**List fixed elements** · read-only · Parameters: –
-
-Lists every fixed element of the project - an element here being a task, a milestone or a subproject - whose dates are pinned. These are exactly the elements rillsoft_project_reschedule leaves in place - to reschedule a project freely, release them first through rillsoft_task_update or rillsoft_subproject_update with fixed:false. projectFixed reports the same for the main project. Read-only, no undo step.
-
-### rillsoft_outline_apply
-
-**Apply outline state** · read-only · Parameters: `openRows`, `outline`
-
-Expands or collapses the visible resource or capacity view - the same effect as the expand and collapse buttons of the ribbon. Give exactly one of outline and openRows; openRows restores a state read before, row by row, which outline alone cannot do once someone has opened rows by hand. In any other view the call fails and points at rillsoft_view_state_apply. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. What it does change is the way the project is displayed: the outline state is stored with the project, and going through the user interface marks the document as changed, so a later save writes the new state along. It answers like rillsoft_outline_get.
-
-### rillsoft_outline_get
-
-**Read outline state** · read-only · Parameters: –
-
-Reads how far the visible resource or capacity view is expanded: outline names the absolute state where the view is in one (collapsed, level_1 to level_3, expanded) and mixed where it is not, openRows[] names every group row that is open in the same coordinates the report uses per row, levels[] gives the grouping of the view outermost first, and canExpand and canCollapse say whether anything is left to do. In any other view the call fails and points at rillsoft_view_state_apply. Read-only, no undo step.
-
-### rillsoft_outline_row_apply
-
-**Apply outline state of one row** · read-only · Parameters: `action`\*, `row`\*
-
-Opens or closes one single group row of the visible resource or capacity view - the same effect as clicking the plus or minus in front of it. Every other row keeps its state, which is what sets this apart from rillsoft_outline_apply. Rows that become visible this way can be opened the same way, level by level. A row already in the wanted state is left alone and reported back, so the call can be repeated. A row whose parent is still closed is not addressable; open the parent first. In any other view the call fails and points at rillsoft_view_state_apply. Like a click it moves the selection to that row and the property sheet of the info window follows. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. What it does change is the way the project is displayed: the outline state is stored with the project, and going through the user interface marks the document as changed, so a later save writes the new state along. It answers like rillsoft_outline_get.
-
 ### rillsoft_subproject_create
 
 **Create subproject** · write · Parameters: `name`\*, `finish`, `parentUuid`, `start`
 
-Creates a subproject (a summary task) and returns its UUID. It creates an empty one - grouping elements that already exist into a new subproject goes through rillsoft_element_subproject_group. Changing it afterwards goes through rillsoft_subproject_update, deleting it through rillsoft_subproject_delete. In a portfolio parentUuid names a project or a subproject inside it - nothing is created directly below the portfolio, as in the user interface. One undo step.
+Creates a subproject (a summary task) and returns its UUID. It creates an empty one - grouping elements that already exist into a new subproject goes through rillsoft_element_subproject_group. Changing it afterwards goes through rillsoft_subproject_update, deleting it through rillsoft_subproject_delete. In a portfolio parentUuid names a project or a subproject inside it - nothing is created directly below the portfolio, as in the user interface. The new subproject is fixed, so its dates do not follow the tasks added to it; rillsoft_subproject_dates_derive fits them afterwards. One undo step.
+
+### rillsoft_subproject_dates_derive
+
+**Take subproject dates from tasks** · write · Parameters: `recursive`, `uuid`
+
+Sets start and finish of a fixed subproject to the earliest start and the latest finish of all tasks inside it, nested ones included - the same function as 'Take over start and finish dates from tasks' in the context menu of the subproject. Use it after filling a subproject made by rillsoft_subproject_create, which is fixed and otherwise keeps the finish it got. Without tasks the finish becomes the start. A subproject that is not fixed already follows its children and is reported unchanged. Task dates stay untouched, nothing is rescheduled. The main project goes through rillsoft_project_dates_derive. One undo step for all subprojects of the call.
 
 ### rillsoft_subproject_delete
 
 **Delete subproject** · write, destructive · Parameters: `uuid`\*
 
-Deletes a subproject together with everything inside it. Refused where the UUID names a task - rillsoft_task_delete does that one, and rillsoft_element_delete takes either kind. The main project cannot be deleted; use rillsoft_project_create for a fresh one. Creating goes through rillsoft_subproject_create, changing through rillsoft_subproject_update. One undo step.
+Deletes a subproject together with everything inside it: nested subprojects, tasks, their assignments and their dependencies, those to tasks outside included. uuid comes from rillsoft_project_tree_get. Refused where the UUID names a task - rillsoft_task_delete does that one. The main project cannot be deleted; use rillsoft_project_create for a fresh one. Creating goes through rillsoft_subproject_create, changing through rillsoft_subproject_update. One undo step; rillsoft_history_undo brings all of it back.
 
 ### rillsoft_subproject_update
 
 **Update subproject** · write · Parameters: `uuid`\*, `calendarId`, `code`, `color`, `finish`, `fixed`, `name`, `notes`, `primaryColor`, `start`
 
-Changes a subproject: name, start, finish, notes, pinning, calendar, color and code. The main project goes through rillsoft_project_update, a task through rillsoft_task_update, and deleting the subproject through rillsoft_subproject_delete. One undo step.
+Changes a subproject: name, start, finish, notes, pinning, calendar, color and code. start and finish take exactly the values passed; deriving them from the tasks inside is rillsoft_subproject_dates_derive. The main project goes through rillsoft_project_update, a task through rillsoft_task_update, and deleting the subproject through rillsoft_subproject_delete. One undo step.
+
+### rillsoft_view_outline_apply
+
+**Apply outline state** · read-only · Parameters: `openRows`, `outline`
+
+Expands or collapses the visible resource or capacity view - the same effect as the expand and collapse buttons of the ribbon. Give exactly one of outline and openRows; openRows restores a state read before, row by row, which outline alone cannot do once someone has opened rows by hand. In any other view the call fails and points at rillsoft_view_state_apply. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. What it does change is the way the project is displayed: the outline state is stored with the project, and going through the user interface marks the document as changed, so a later save writes the new state along. It answers with the outline state after the call, in the form of rillsoft_view_outline_get.
+
+### rillsoft_view_outline_get
+
+**Read outline state** · read-only · Parameters: –
+
+Reads how far the visible resource or capacity view is expanded: outline names the absolute state where the view is in one (collapsed, level_1 to level_3, expanded) and mixed where it is not, openRows[] names every group row that is open in the same coordinates the report uses per row, levels[] gives the grouping of the view outermost first, and canExpand and canCollapse say whether anything is left to do. In any other view the call fails and points at rillsoft_view_state_apply. Read-only, no undo step.
+
+### rillsoft_view_outline_row_apply
+
+**Apply outline state of one row** · read-only · Parameters: `action`\*, `row`\*
+
+Opens or closes one single group row of the visible resource or capacity view - the same effect as clicking the plus or minus in front of it. Every other row keeps its state; rillsoft_view_outline_apply is the one for the whole view. row takes the coordinates rillsoft_view_outline_get reports. A row already in the wanted state is left alone, so the call can be repeated. A row whose parent is closed is not addressable: open the parent first, level by level. In any other view the call fails and points at rillsoft_view_state_apply. Like a click it selects the row, and the property sheet of the info window follows. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. The outline state is stored with the project, though, and the document is marked as changed, so a later save writes it along. It answers with the outline state after the call, in the form of rillsoft_view_outline_get.
 
 ## Tasks, assignments and progress
 
@@ -258,18 +265,13 @@ Changes a subproject: name, start, finish, notes, pinning, calendar, color and c
 | [`rillsoft_task_delete`](#rillsoft_task_delete) | Delete task | write, destructive |
 | [`rillsoft_task_dependency_create`](#rillsoft_task_dependency_create) | Create dependency | write |
 | [`rillsoft_task_dependency_delete`](#rillsoft_task_dependency_delete) | Delete dependency | write, destructive |
-| [`rillsoft_task_employee_assignment_set`](#rillsoft_task_employee_assignment_set) | Assign person | write |
-| [`rillsoft_task_machine_assignment_set`](#rillsoft_task_machine_assignment_set) | Assign machine | write |
-| [`rillsoft_task_machine_role_assignment_derive`](#rillsoft_task_machine_role_assignment_derive) | Derive machine kinds from assignments | write, destructive |
-| [`rillsoft_task_machine_role_assignment_set`](#rillsoft_task_machine_role_assignment_set) | Assign machine role | write |
-| [`rillsoft_task_material_assignment_set`](#rillsoft_task_material_assignment_set) | Assign material | write |
+| [`rillsoft_task_dependency_ris_list`](#rillsoft_task_dependency_ris_list) | List cross-project dependencies | read-only |
+| [`rillsoft_task_dependency_ris_successor_move`](#rillsoft_task_dependency_ris_successor_move) | Move successors of cross-project dependencies | write |
+| [`rillsoft_task_dependency_update`](#rillsoft_task_dependency_update) | Update dependency | write |
 | [`rillsoft_task_progress_recalculate`](#rillsoft_task_progress_recalculate) | Recompute progress | write |
 | [`rillsoft_task_progress_set`](#rillsoft_task_progress_set) | Set progress | write |
-| [`rillsoft_task_resource_assignment_fill`](#rillsoft_task_resource_assignment_fill) | Assign resources automatically | write |
-| [`rillsoft_task_resource_assignment_remove`](#rillsoft_task_resource_assignment_remove) | Take resources off tasks | write, destructive |
-| [`rillsoft_task_resource_candidate_list`](#rillsoft_task_resource_candidate_list) | List candidates | read-only |
-| [`rillsoft_task_role_assignment_derive`](#rillsoft_task_role_assignment_derive) | Derive roles from assignments | write, destructive |
-| [`rillsoft_task_role_assignment_set`](#rillsoft_task_role_assignment_set) | Assign role | write |
+| [`rillsoft_task_resource_assignment_candidate_list`](#rillsoft_task_resource_assignment_candidate_list) | List candidates | read-only |
+| [`rillsoft_task_resource_assignment_set`](#rillsoft_task_resource_assignment_set) | Assign a resource to one task | write |
 | [`rillsoft_task_split`](#rillsoft_task_split) | Split task | write |
 | [`rillsoft_task_split_options_get`](#rillsoft_task_split_options_get) | Read split options | read-only |
 | [`rillsoft_task_update`](#rillsoft_task_update) | Update task | write |
@@ -284,49 +286,37 @@ Creates a task (RP computes the dates through the calendar) and returns its UUID
 
 **Delete task** · write, destructive · Parameters: `uuid`\*
 
-Deletes a task together with its dependencies. Refused where the UUID names a subproject - rillsoft_subproject_delete does that one, and rillsoft_element_delete takes either kind. Creating goes through rillsoft_task_create, changing through rillsoft_task_update. One undo step.
+Deletes a task together with its dependencies. Refused where the UUID names a subproject - rillsoft_subproject_delete does that one. Creating goes through rillsoft_task_create, changing through rillsoft_task_update. One undo step.
 
 ### rillsoft_task_dependency_create
 
 **Create dependency** · write · Parameters: `predecessorUuid`\*, `successorUuid`\*, `dependencyDistanceHours`, `dependencyDistanceType`, `type`
 
-Creates a dependency between two tasks. It links existing tasks; it does not create them, and it does not move them - RP computes the new dates from the link. Removing it again goes through rillsoft_task_dependency_delete. In a portfolio, as in the user interface: across the project boundary a file portfolio refuses the dependency; a portfolio of the Integration Server creates it on the server as a RIS link (finish-start, start-start, finish-finish or start-finish with an absolute lag). One undo step.
+Creates a dependency between two tasks. It links existing tasks; it does not create them, and it does not move them - RP computes the new dates from the link. Removing it again goes through rillsoft_task_dependency_delete. In a portfolio, as in the user interface: across the project boundary a file portfolio refuses the dependency; a portfolio of the Integration Server creates it on the server as a RIS link (finish-start, start-start, finish-finish or start-finish with an absolute lag). One undo step; a RIS link is written to the server at once, and undo does not remove it - rillsoft_task_dependency_delete does.
 
 ### rillsoft_task_dependency_delete
 
 **Delete dependency** · write, destructive · Parameters: `predecessorUuid`\*, `successorUuid`\*, `type`
 
-Deletes the dependency between two tasks. Only the link goes; both tasks stay, and deleting a task itself goes through rillsoft_task_delete. One undo step.
+Deletes the dependency between two tasks. Only the link goes; both tasks stay, and deleting a task itself goes through rillsoft_task_delete. One undo step. In a portfolio of the Integration Server a dependency across the project boundary is deleted on the server first, as in the user interface; undo does not bring it back. rillsoft_task_dependency_ris_list shows which dependencies cross the project boundary; to keep such a dependency but fix its dates use rillsoft_task_dependency_ris_successor_move instead.
 
-### rillsoft_task_employee_assignment_set
+### rillsoft_task_dependency_ris_list
 
-**Assign person** · write · Parameters: `employeeId`\*, `quantity`\*, `taskUuid`\*, `utilization`
+**List cross-project dependencies** · read-only · Parameters: –
 
-Assigns one specific existing person to a task, or removes that assignment with quantity 0. It touches one task - one person across many tasks goes through rillsoft_resource_usage_set, and filling many tasks at once through rillsoft_task_resource_assignment_fill. The master data stays untouched; an overload over time is a legitimate planning state and shows up in the report. One undo step.
+Lists the dependencies across the project boundary in the open portfolio of the Integration Server, as the dialog for cross-project dependencies does: both tasks with their project, the two dates, the reserve between them, the distance kept on the server, the distance RP calculates with, and whether the dependency is violated. RP does not push the successor of such a dependency by itself; rillsoft_task_dependency_ris_successor_move does, as the dialog does. Creating, changing and deleting one goes through rillsoft_task_dependency_create, _update and _delete. Refused outside a portfolio of the Integration Server. Reads only, no undo step.
 
-### rillsoft_task_machine_assignment_set
+### rillsoft_task_dependency_ris_successor_move
 
-**Assign machine** · write · Parameters: `machineId`\*, `quantity`\*, `taskUuid`\*, `utilization`
+**Move successors of cross-project dependencies** · write · Parameters: `all`, `dependencies`
 
-Assigns one specific existing machine to a task, or removes that assignment with quantity 0. The twin of rillsoft_task_employee_assignment_set; machines carry neither an employment period nor an efficiency. It touches one task - letting several tasks share one machine goes through rillsoft_machine_sharing_create. The master data stays untouched; an overload over time is a legitimate planning state and shows up in the report. One undo step.
+Pushes the successor of violated dependencies across the project boundary in the open portfolio of the Integration Server so that the distance kept on the server holds again, as the dialog for cross-project dependencies does with OK. Give dependencies for single ones or all:true for every violated one. A dependency that is not violated or not across the project boundary is refused, and then nothing moves. RP recalculates the portfolio and writes the moved dependencies to the server at once; the new dates of the successors belong to their projects and stay only after rillsoft_portfolio_ris_save, as after the dialog. One undo step; as in the dialog, undo resets RP only, the server keeps the new dates. rillsoft_task_dependency_ris_list shows which are violated.
 
-### rillsoft_task_machine_role_assignment_derive
+### rillsoft_task_dependency_update
 
-**Derive machine kinds from assignments** · write, destructive · Parameters: `taskUuids`
+**Update dependency** · write · Parameters: `predecessorUuid`\*, `successorUuid`\*, `bold`, `color`, `type`
 
-The 'Derive machine kinds from the assignment' wizard: rebuilds the machine role assignments of each task out of the concrete machines assigned to it - existing machine role assignments are replaced, quantity and volume are formed from those machines. Reports them under machineRoleAssignments[]. People are the mirror case and go through rillsoft_task_role_assignment_derive; setting a single machine kind by hand goes through rillsoft_task_machine_role_assignment_set. One undo step. Tasks without concrete assignments appear with the cause in skipped[].
-
-### rillsoft_task_machine_role_assignment_set
-
-**Assign machine role** · write · Parameters: `machineRoleId`\*, `quantity`\*, `taskUuid`\*, `utilization`
-
-Assigns a machine role from the existing master data to a task, or removes it again with quantity 0. The twin of rillsoft_task_role_assignment_set for the machine park; one undo step.
-
-### rillsoft_task_material_assignment_set
-
-**Assign material** · write · Parameters: `materialId`\*, `quantity`\*, `taskUuid`\*, `calculationMode`, `notes`
-
-Assigns material from the existing master data to a task, or removes that assignment with quantity 0. Material carries neither utilization nor capacity: it moves no dates but feeds the cost through quantity and calculation mode. Calling it again changes the existing assignment. One undo step.
+Changes how an existing dependency between two tasks is drawn: its line color and whether it is drawn bold, as in the dependency dialog. Give at least one of color and bold; what is left out stays. Type and distance stay as they are and the dates do not move. It answers with the dependency after the change; rillsoft_project_tree_get lists color and bold for every dependency. Creating goes through rillsoft_task_dependency_create, removing through rillsoft_task_dependency_delete. One undo step; a dependency across the project boundary in a portfolio of the Integration Server is saved on the server at once, and as in the user interface the undo and redo history is cleared then, earlier steps included.
 
 ### rillsoft_task_progress_recalculate
 
@@ -340,35 +330,17 @@ Derives the actual progress of every task from the current status date, computed
 
 Sets the actual progress of a task (0 to 100 %). It sets one task by hand; deriving the progress of every task from the status date goes through rillsoft_task_progress_recalculate, and the planning data of the task itself through rillsoft_task_update. The value is passed along to predecessors and successors. One undo step.
 
-### rillsoft_task_resource_assignment_fill
+### rillsoft_task_resource_assignment_candidate_list
 
-**Assign resources automatically** · write · Parameters: `assignments`, `mode`, `resourceIds`, `taskUuids`, `type`
+**List candidates** · read-only · Parameters: `employeeRoleIds`, `machineRoleIds`, `matchingOnly`, `searchText`, `taskUuid`, `taskUuids`, `teamFilter`, `type`
 
-The 'Assign staff' respectively 'Assign machine park' wizard: fills many tasks at once out of their role assignments. One call is exactly one undo step, labelled like the menu entry. An assignment is made only where the task carries the matching role, the resource is not on it yet, it is not already involved through another role, and the balance of that role is still open. The result gives the assignments made per task plus skipped[] with the cause. Only at progress 0 %.
+Reports per task the roles attached to it (quantity, assigned, balance, balanceOpen) and the candidates matching them - the same set the task dialog shows after the role and team filter. Per candidate: id, name, code, teamId, freeExcludingAssignment (free capacity within the task period, the task itself left out), cost, alreadyAssigned, scheduleConflict and reason where it cannot be assigned; with type employee also availability and efficiency. Read-only, no undo step. Filling the slots afterwards goes through rillsoft_task_resource_assignment_set or rillsoft_resource_assignment_fill.
 
-### rillsoft_task_resource_assignment_remove
+### rillsoft_task_resource_assignment_set
 
-**Take resources off tasks** · write, destructive · Parameters: `resourceIds`\*, `taskUuids`, `type`
+**Assign a resource to one task** · write · Parameters: `assigned`\*, `resourceId`\*, `taskUuid`\*, `type`\*, `calculationMode`, `notes`, `number`, `quantity`, `utilization`
 
-The 'Remove staff' respectively 'Remove machine park' wizard: takes the named resources out of many tasks at once - one undo step. A task already begun is split at its progress first, and the completed part keeps its assignment. Completed tasks stay untouched and appear with the cause in skipped[].
-
-### rillsoft_task_resource_candidate_list
-
-**List candidates** · read-only · Parameters: `matchingOnly`, `roleIds`, `searchText`, `taskUuid`, `taskUuids`, `teamFilter`, `type`
-
-Reports per task the roles attached to it (quantity, assigned, balance, balanceOpen) and the candidates matching them - the same set the task dialog shows after the role and team filter. Per candidate: id, name, code, teamId, free (free capacity within the task period), cost, alreadyAssigned, scheduleConflict and reason where it cannot be assigned; with type employee also availability and efficiency. Read-only, no undo step. Filling the slots afterwards goes through rillsoft_task_employee_assignment_set, rillsoft_task_machine_assignment_set or rillsoft_task_resource_assignment_fill.
-
-### rillsoft_task_role_assignment_derive
-
-**Derive roles from assignments** · write, destructive · Parameters: `taskUuids`
-
-The 'Derive roles from the assignment' wizard: rebuilds the role assignments of each task out of the concrete people assigned to it - existing role assignments are replaced, quantity and volume are formed from those people. Reports them under assignments[]. Machine kinds are the mirror case and go through rillsoft_task_machine_role_assignment_derive; setting a single role by hand goes through rillsoft_task_role_assignment_set. One undo step. Tasks without concrete assignments appear with the cause in skipped[].
-
-### rillsoft_task_role_assignment_set
-
-**Assign role** · write · Parameters: `quantity`\*, `roleId`\*, `taskUuid`\*, `utilization`
-
-Assigns a role (a professional qualification) from the existing pool to a task, or removes it again with quantity 0. A role is the requirement, not the person: filling it with someone concrete goes through rillsoft_task_employee_assignment_set, and rillsoft_task_role_assignment_derive works the other way round and rebuilds roles out of the people already assigned. Machine kinds are the mirror case (rillsoft_task_machine_role_assignment_set). One undo step.
+Puts one resource on one task, changes that assignment or takes it off again with assigned:false. type and resourceId name the resource: employee_role is the requirement for a qualification and employee the specific person; machine_role is the requirement for a kind of machine and machine the specific machine; material carries an amount and a calculation mode instead of a utilization. Several resources on one task are several calls. One resource on several tasks in one undo step goes through rillsoft_resource_usage_set. Filling open requirements automatically is rillsoft_resource_assignment_fill. Taking a person off also takes off their substitute on that task. The assignment goes away on the whole task; rillsoft_resource_assignment_remove is the wizard that splits a task already begun and leaves the completed part assigned. A task that shares the machine with others is refused; rillsoft_machine_sharing_remove ends the sharing. An overload over time is a legitimate planning state and shows up in the report. The master data stays untouched. One undo step; a call that changes nothing creates none.
 
 ### rillsoft_task_split
 
@@ -384,18 +356,25 @@ Enumerates the ways a task can be split: completedPart (the point of progress), 
 
 ### rillsoft_task_update
 
-**Update task** · write · Parameters: `uuid`\*, `calendarId`, `code`, `durationHours`, `dynamicRedistribution`, `finish`, `fixed`, `fixedType`, `name`, `notes`, `number`, `sameRow`, `start`
+**Update task** · write · Parameters: `uuid`\*, `calendarId`, `code`, `color`, `durationHours`, `dynamicRedistribution`, `finish`, `fixed`, `fixedType`, `name`, `notes`, `number`, `sameRow`, `start`
 
-Changes the planning data of a task: name, dates, duration, notes, fixing, display row, task kind and the dynamic redistribution of the personnel effort. It changes the task itself - moving it in the structure goes through rillsoft_element_move, its progress through rillsoft_task_progress_set, its assignments through the rillsoft_task_*_assignment_set family, and a subproject through rillsoft_subproject_update. One undo step; conflicts are rolled back for you.
+Changes the planning data of a task: name, dates, duration, notes, fixing, color, display row, task kind and the dynamic redistribution of the personnel effort. It changes the task itself - moving it in the structure goes through rillsoft_element_move, its progress through rillsoft_task_progress_set, its assignments through the rillsoft_task_*_assignment_set family, and a subproject through rillsoft_subproject_update. Answers with the task after the change - UUID, WBS, number, name and the dates RP computed; read color and the other fields back through rillsoft_project_tree_get. One undo step; conflicts are rolled back for you.
 
 ## Resources and resource pool
 
 | Tool | Title | Access |
 |---|---|---|
 | [`rillsoft_machine_sharing_create`](#rillsoft_machine_sharing_create) | Share machine | write, destructive |
-| [`rillsoft_machine_sharing_release`](#rillsoft_machine_sharing_release) | Release shared use | write, destructive |
-| [`rillsoft_resource_absence_list`](#rillsoft_resource_absence_list) | List absences | read-only |
-| [`rillsoft_resource_absence_sync`](#rillsoft_resource_absence_sync) | Reconcile absences | write, destructive |
+| [`rillsoft_machine_sharing_remove`](#rillsoft_machine_sharing_remove) | Release shared use | write, destructive |
+| [`rillsoft_resource_assignment_derive`](#rillsoft_resource_assignment_derive) | Derive requirements from assignments | write, destructive |
+| [`rillsoft_resource_assignment_fill`](#rillsoft_resource_assignment_fill) | Assign resources automatically | write |
+| [`rillsoft_resource_assignment_remove`](#rillsoft_resource_assignment_remove) | Take resources off many tasks | write, destructive |
+| [`rillsoft_resource_optimization_apply`](#rillsoft_resource_optimization_apply) | Apply optimization result | write |
+| [`rillsoft_resource_optimization_discard`](#rillsoft_resource_optimization_discard) | Discard optimization result | write, destructive |
+| [`rillsoft_resource_optimization_options_get`](#rillsoft_resource_optimization_options_get) | Read optimization options | read-only |
+| [`rillsoft_resource_optimization_run`](#rillsoft_resource_optimization_run) | Optimize resource usage | write |
+| [`rillsoft_resource_pool_absence_list`](#rillsoft_resource_pool_absence_list) | List absences | read-only |
+| [`rillsoft_resource_pool_absence_sync`](#rillsoft_resource_pool_absence_sync) | Reconcile absences | write, destructive |
 | [`rillsoft_resource_pool_catalog_list`](#rillsoft_resource_pool_catalog_list) | List master data catalogs | read-only |
 | [`rillsoft_resource_pool_edit_close`](#rillsoft_resource_pool_edit_close) | Close unit of work | write, destructive |
 | [`rillsoft_resource_pool_edit_open`](#rillsoft_resource_pool_edit_open) | Open unit of work | write |
@@ -415,37 +394,79 @@ Changes the planning data of a task: name, dates, duration, notes, fixing, displ
 
 **Share machine** · write, destructive · Parameters: `resourceId`\*, `taskUuids`\*, `type`\*
 
-Lets several tasks share one machine or machine role: the individual assignments go away and the resource is consumed once instead of n times - one crane used by three tasks is one crane. Beware, this loses information: quantity and utilization of the shared entry are the maximum over all participants, exactly as in the 'Share' menu. rillsoft_machine_sharing_release is therefore not an inverse - a task taken back out gets the shared value, not its original one. Afterwards the resource appears in rillsoft_project_tree_get under sharedAssignments[] and no longer under machineAssignments[] or machineRoleAssignments[]. In a portfolio all tasks must belong to the same project - shared use stays within one project. One undo step.
+Lets several tasks share one machine or machine role: the individual assignments go away and the resource is consumed once instead of n times - one crane used by three tasks is one crane. Beware, this loses information: quantity and utilization of the shared entry are the maximum over all participants, exactly as in the 'Share' menu. rillsoft_machine_sharing_remove is therefore not an inverse - a task taken back out gets the shared value, not its original one. Afterwards the resource appears in rillsoft_project_tree_get under sharedAssignments[] and no longer under machineAssignments[] or machineRoleAssignments[]. In a portfolio all tasks must belong to the same project - shared use stays within one project. One undo step.
 
-### rillsoft_machine_sharing_release
+### rillsoft_machine_sharing_remove
 
 **Release shared use** · write, destructive · Parameters: `resourceId`\*, `taskUuid`\*, `type`\*
 
 Takes one task back out of shared use: it gets its individual assignment back, carrying the shared value rather than its original one (see rillsoft_machine_sharing_create). Once the last task is gone, the shared entry disappears. The counterpart of the 'Exclusive' menu entry; one undo step.
 
-### rillsoft_resource_absence_list
+### rillsoft_resource_assignment_derive
+
+**Derive requirements from assignments** · write, destructive · Parameters: `type`\*, `summaryOnly`, `taskStartFrom`, `taskStartPeriod`, `taskStartTo`, `taskUuids`
+
+The 'Derive roles from the assignment' respectively 'Derive machine kinds from the assignment' wizard: with type employee_role it rebuilds the role requirements of each task out of the people assigned to it, with type machine_role the requirements for kinds of machines out of the assigned machines. Existing requirements are replaced. Setting a single requirement by hand goes through rillsoft_task_resource_assignment_set. The result lists them under employeeRoleAssignments[] or machineRoleAssignments[]. One undo step. Tasks without people or machines appear with the cause in skipped[]. For a run over a whole project or portfolio set summaryOnly:true: the change is the same, the answer only counts. Look at single tasks afterwards with rillsoft_project_tree_get (depth, rootUuids), not by repeating the call.
+
+### rillsoft_resource_assignment_fill
+
+**Assign resources automatically** · write · Parameters: `assignments`, `mode`, `preferredTeamsFirst`, `resourceIds`, `summaryOnly`, `taskStartFrom`, `taskStartPeriod`, `taskStartTo`, `taskUuids`, `type`
+
+The 'Assign staff' respectively 'Assign machine park' wizard: fills many tasks at once out of their role assignments. One call is exactly one undo step, labelled like the menu entry. An assignment is made only where the task carries the matching role, the resource is not on it yet, it is not already involved through another role, and the balance of that role is still open. In mode automatic a task that carries teams (team assignments or the preferred teams of its project or subproject) only takes resources of those teams - the same set rillsoft_task_resource_assignment_candidate_list returns with its team filter; the pairs in assignments are taken as given, with their utilization, in either mode - so 'this person at 50 % on these tasks, fill the rest automatically' is one call. The result gives the assignments made per task plus skipped[] with the cause, and open answers what stays unstaffed after the run: open.hasOpenDemand says whether anything is left (open.units only counts empty slots), and per task the roles still open with the cause per further resource of the role - no further read is needed for that. If the load is to be smoothed as well, run rillsoft_resource_optimization_run and apply it first - the wizard only assigns where there is no schedule conflict. A role that is already fully staffed stays untouched, so tasks staffed by hand need not be left out of taskUuids. Only at progress 0 %. For a run over a whole project or portfolio set summaryOnly:true: the change is the same, the answer only counts. Look at single tasks afterwards with rillsoft_project_tree_get (depth, rootUuids) or rillsoft_task_resource_assignment_candidate_list (taskUuids), not by repeating the call.
+
+### rillsoft_resource_assignment_remove
+
+**Take resources off many tasks** · write, destructive · Parameters: `resourceIds`\*, `type`\*, `summaryOnly`, `taskStartFrom`, `taskStartPeriod`, `taskStartTo`, `taskUuids`
+
+The 'Remove staff' respectively 'Remove machine park' wizard: takes the named resources out of many tasks at once, without a task list out of all tasks of the visible project - one undo step. It takes every type but team. The substitute of a person goes with them. A task already begun is split at its progress first, and the completed part keeps its assignment. Completed tasks stay untouched and appear with the cause in skipped[]. Taking one resource off one task without the splitting goes through rillsoft_task_resource_assignment_set with assigned:false. For a run over a whole project or portfolio set summaryOnly:true: the change is the same, the answer only counts.
+
+### rillsoft_resource_optimization_apply
+
+**Apply optimization result** · write · Parameters: –
+
+Keeps the open result of rillsoft_resource_optimization_run, like 'Apply' in the closing dialog. One undo step 'Optimize resource usage'. Without an open result it is refused with no_optimization_pending. Concrete people or machines are usually assigned afterwards with rillsoft_resource_assignment_fill.
+
+### rillsoft_resource_optimization_discard
+
+**Discard optimization result** · write, destructive · Parameters: –
+
+Throws the open result of rillsoft_resource_optimization_run away, like 'Discard' in the closing dialog: every task returns to where it was before the run, including tasks the run had moved to the status date. No undo step - this, not rillsoft_history_undo, is how an open run is taken back. Without an open result it is refused with no_optimization_pending.
+
+### rillsoft_resource_optimization_options_get
+
+**Read optimization options** · read-only · Parameters: `keepTasksWithEmployeesOrMachines`
+
+Use this before rillsoft_resource_optimization_run: it returns what the optimization dialog offers after 'Reset' for the visible project or portfolio under the current view filter - the projects that can take part (in the default order: by priority, then earlier start, then larger effort), the resources the run works through (in the default order; pass keepTasksWithEmployeesOrMachines here with the same value as to rillsoft_resource_optimization_run) and the default of 'Use full capacity'. Read-only, no undo step. The choice remembered by the dialog is not shown and not changed.
+
+### rillsoft_resource_optimization_run
+
+**Optimize resource usage** · write · Parameters: `acceptLaterFinish`, `excludedProjects`, `fullCapacity`, `keepTasksWithEmployeesOrMachines`, `order`, `projectOrder`
+
+Runs 'Optimize resource usage' on the visible project or portfolio and leaves the result open: the tasks already stand where the run put them, the views show it, and read-only tools such as rillsoft_view_analysis_report_get or rillsoft_project_conflict_list see that state. Pick the view you want to evaluate before the run - switching views is a change and is refused while the result is open. Without arguments it uses the defaults of the optimization dialog after 'Reset': every project the view filter lets through, their order by priority, then earlier start, then larger effort (one pass per project; a project with preferred teams is smoothed against the capacity of those teams), resources by type and id, full capacity; the choice remembered by the dialog is not used. rillsoft_resource_optimization_options_get lists the choice; excludedProjects, projectOrder, order, fullCapacity and keepTasksWithEmployeesOrMachines change it like the dialog does. The answer rates the run like the closing dialog (rating[], total), lists moved tasks and the finish of each project. staffingScope tells whether tasks stand in a subproject with other preferred teams than their project: the run smooths against the teams of the project only, so such tasks may stay unstaffed although the rating is 0 - check them with rillsoft_task_resource_assignment_candidate_list. Then exactly one of rillsoft_resource_optimization_apply or rillsoft_resource_optimization_discard; until then every other changing tool, undo and redo included, is refused with optimization_pending. Opening or creating a project throws the open result away. On large portfolios the run can take minutes. No undo step until it is applied; starting a run already drops the redo steps, as any new edit does.
+
+### rillsoft_resource_pool_absence_list
 
 **List absences** · read-only · Parameters: `absenceType`, `code`, `from`, `id`, `includeTeams`, `to`, `type`
 
 Reads the absences of a person or a team: holiday, sickness and other time away. The pool is never changed.
 
-### rillsoft_resource_absence_sync
+### rillsoft_resource_pool_absence_sync
 
 **Reconcile absences** · write, destructive · Parameters: `entries`\*, `timeWindow`
 
-Mirrors the absences of many people and teams in one call - the daily run of a foreign system. Every entry is resolved and checked first and written only afterwards; one faulty entry leaves the whole run without effect. Inside an open unit of work only.
+Replaces the absences of many people and teams within a time window in one call - the daily run of a foreign system. The periods of an entry are the complete set for its window: absences not listed are removed, an empty list clears the window, everything outside stays. To only read absences use rillsoft_resource_pool_absence_list. Every entry is resolved and checked first and written only afterwards; one faulty entry leaves the whole run without effect. Inside an open unit of work only.
 
 ### rillsoft_resource_pool_catalog_list
 
 **List master data catalogs** · read-only · Parameters: `activeOnly`, `searchText`, `types`
 
-Reads the catalogs of the existing master data: role, team, employee, material, machine_role, machine, project_category, project_status, project_customer and calendar - each entry with id and name, people additionally with teamIds, roleIds and personId. The ids fit rillsoft_task_employee_assignment_set, rillsoft_resource_pool_resource_get and the analysis report. The master data is never changed.
+Reads the catalogs of the existing master data: employee_role, team, employee, material, machine_role, machine, project_category, project_status, project_customer and calendar - each entry with id and name, people additionally with teamIds, employeeRoleIds and personId. The ids fit rillsoft_task_resource_assignment_set, rillsoft_resource_pool_resource_get and the analysis report. The master data is never changed.
 
 ### rillsoft_resource_pool_edit_close
 
 **Close unit of work** · write, destructive · Parameters: `save`
 
-Closes the unit of work and releases the lock. Without save:true the working copy is discarded, and the stored pool stays as it was.
+Closes the unit of work and releases the lock. Without save:true the working copy is discarded, and the stored pool stays as it was. With save:true it saves like rillsoft_resource_pool_edit_save, which clears the undo and redo history of the open project.
 
 ### rillsoft_resource_pool_edit_open
 
@@ -457,7 +478,7 @@ Opens a unit of work on the resource pool: it locks the pool and creates a worki
 
 **Save unit of work** · write, destructive · Parameters: `confirm`
 
-Checks the working copy against the open projects and writes it back *once*. The unit of work stays open. Against the Rillsoft Integration Server this creates exactly one new pool version, no matter how many changes the unit holds.
+Checks the working copy against the open projects and writes it back *once*. The unit of work stays open. Against the Rillsoft Integration Server this creates exactly one new pool version, no matter how many changes the unit holds. No undo step; taking the pool over clears the undo and redo history of the open project, earlier steps included.
 
 ### rillsoft_resource_pool_file_select
 
@@ -509,15 +530,15 @@ Switches the global resource pool to the pool of a client on the Rillsoft Integr
 
 ### rillsoft_resource_usage_list
 
-**List tasks using a resource** · read-only · Parameters: `resourceId`\*, `type`\*, `taskUuids`
+**List tasks using a resource** · read-only · Parameters: `resourceId`\*, `type`\*, `allMatchingResources`, `assignedOnly`, `from`, `matchingRoleOnly`, `projectUuid`, `taskUuids`, `to`
 
-Reports per task whether it carries one resource and with which values - the page 'Using tasks' of the capacity planning, read through the contract. Every task of the range appears, carrying or not; alreadyAssigned tells them apart. Per kind exactly its own columns: role and machine_role a count, team a productivity, employee an efficiency and who answers for the task, material an amount and a calculation mode, and everything but material a utilization. Team, employee and machine carry free on top - the capacity left within the task period - and team and employee availability from the calendar; employee adds employeeBalanceHours, absences, the compensator and whom the assignment stands in for. Hours are hours, never the volume unit of the view. Read-only, no undo step. Writing goes through rillsoft_resource_usage_set, which takes five of the six kinds - team assignments on tasks are not part of the write contract.
+Lists the tasks for one resource - the page 'Tasks' in the properties of a resource and in the capacity planning, read through the contract. Every task of the range appears, carrying the resource or not; assigned tells them apart, so waiting demand can be found: assignedOnly, matchingRoleOnly, projectUuid and from/to narrow the list, and scope repeats what was in effect. requirement reports what the task asks for of the role and how far everybody together fills it - a missing assignment to this resource is no open demand by itself. A fully used resource stays listed: capacity is information, no exclusion. With employee_role and machine_role matchingResources names the people or machines behind the role, and resourceFilter says whether the filter of the view hides some of them. Per kind exactly its own columns: employee_role and machine_role a count, team a productivity, employee an efficiency and who answers for the task, material an amount and a calculation mode, and everything but material a utilization. Team, employee and machine carry freeIncludingAssignment on top - the capacity left within the task period - and team and employee availability from the calendar; employee adds employeeBalanceHours, absences, the compensator and whom the assignment stands in for. Hours are hours, never the volume unit of the view. Parts of a split task share the UUID; number tells them apart. Read-only, no undo step. Writing goes through rillsoft_resource_usage_set, which takes five of the six kinds - team assignments on tasks are not part of the write contract.
 
 ### rillsoft_resource_usage_set
 
 **Assign a resource to several tasks** · write · Parameters: `assignments`\*, `resourceId`\*, `type`\*
 
-Puts one resource on several tasks at once, or takes it off them, with the single values per task - the page 'Using tasks' of the capacity planning, written through the contract. One call is exactly **one** undo step for all of them, labelled like the page. quantity 0 removes, as with the five single-task tools. Each entry carries only the fields the page offers for that kind (rillsoft_resource_usage_list documents them); a field that belongs to another kind, or one the page merely displays such as free, is refused by name. Every check runs before the change: a single unknown UUID leaves the project untouched and creates no undo step. team is not part of this contract - assigning a team to a task belongs to the Standard edition alone; read it through rillsoft_resource_usage_list and set the preferred team of a project through rillsoft_project_team_preference_set. Beware of the neighbour: rillsoft_task_resource_assignment_fill is the wizard, filling tasks automatically out of their roles and without single values; this one fills exactly the tasks named, with them.
+Puts one resource on several named tasks at once, changes those assignments or takes them off with assigned:false, with single values per task - the page 'Using tasks' of the capacity planning. One call is exactly **one** undo step for all tasks; a call that changes nothing creates none. Each entry carries only the fields the page offers for that type (rillsoft_resource_usage_list documents them); a field of another type, or one the page merely displays, is refused by name. Every check runs before the change: a single unknown UUID leaves the project untouched and creates no undo step. For one task rillsoft_task_resource_assignment_set does the same from the side of the task. rillsoft_resource_assignment_fill is the wizard that picks people or machines for open requirements by itself; this tool puts exactly the named resource on exactly the named tasks. Letting several tasks share one machine so that it is needed only once goes through rillsoft_machine_sharing_create. team is not part of this contract - set the preferred team of a project through rillsoft_project_team_preference_set.
 
 ## Calendars
 
@@ -525,9 +546,9 @@ Puts one resource on several tasks at once, or takes it off them, with the singl
 |---|---|---|
 | [`rillsoft_calendar_create`](#rillsoft_calendar_create) | Create calendar | write |
 | [`rillsoft_calendar_delete`](#rillsoft_calendar_delete) | Delete calendar | write, destructive |
+| [`rillsoft_calendar_holiday_import`](#rillsoft_calendar_holiday_import) | Adopt holidays | write, destructive |
+| [`rillsoft_calendar_holiday_source_get`](#rillsoft_calendar_holiday_source_get) | Read holiday source | read-only |
 | [`rillsoft_calendar_list`](#rillsoft_calendar_list) | List calendars | read-only |
-| [`rillsoft_calendar_source_get`](#rillsoft_calendar_source_get) | Read holiday source | read-only |
-| [`rillsoft_calendar_source_import`](#rillsoft_calendar_source_import) | Adopt holidays | write, destructive |
 | [`rillsoft_calendar_update`](#rillsoft_calendar_update) | Update calendar | write, destructive |
 
 ### rillsoft_calendar_create
@@ -542,23 +563,23 @@ Creates a calendar; without 'week' it takes the default weekly model, Monday to 
 
 Deletes a calendar. Where at least one idref_calendar points at it, the call is refused and names what refers to it - that reference lives inside the pool and would point nowhere. The last calendar of a pool stays. Inside an open unit of work only.
 
-### rillsoft_calendar_list
+### rillsoft_calendar_holiday_import
 
-**List calendars** · read-only · Parameters: `from`, `id`, `to`
+**Adopt holidays** · write, destructive · Parameters: `sourceCalendar`\*, `targetCalendar`\*, `source`, `years`
 
-Reads calendars of the master data: the weekly scheme (shifts per weekday sun..sat, empty meaning a day off) and the exception days (public and special days) within the period. Read-only, no undo step.
+Adopts the holidays of a source calendar into a pool calendar and replaces **whole years** there: a year the source carries days for is overwritten completely, company holidays entered by hand in that year included, while a year without source data stays untouched. The only guard against that is 'years'. The answer names the days removed and the days created per year. Inside an open unit of work only.
 
-### rillsoft_calendar_source_get
+### rillsoft_calendar_holiday_source_get
 
 **Read holiday source** · read-only · Parameters: `source`
 
 Reads the holiday source without changing anything: which source calendars exist, and which years do they carry days for? The pool is never changed.
 
-### rillsoft_calendar_source_import
+### rillsoft_calendar_list
 
-**Adopt holidays** · write, destructive · Parameters: `sourceCalendar`\*, `targetCalendar`\*, `source`, `years`
+**List calendars** · read-only · Parameters: `from`, `id`, `to`
 
-Adopts the holidays of a source calendar into a pool calendar. What gets replaced is a **whole year at a time**: a year the source carries days for is overwritten completely, company holidays entered by hand in that year included, while a year without source data stays untouched. The only guard against that is 'years'. The answer names the days removed and the days created per year. Inside an open unit of work only.
+Reads calendars of the master data: the weekly scheme (shifts per weekday sun..sat, empty meaning a day off) and the exception days (public and special days) within the period. Read-only, no undo step.
 
 ### rillsoft_calendar_update
 
@@ -574,13 +595,12 @@ Changes a calendar as a partial update, so only the fields given take effect, an
 | [`rillsoft_baseline_delete`](#rillsoft_baseline_delete) | Delete baseline | write, destructive |
 | [`rillsoft_baseline_list`](#rillsoft_baseline_list) | List baselines | read-only |
 | [`rillsoft_baseline_select`](#rillsoft_baseline_select) | Select baseline | write |
-| [`rillsoft_variance_report_get`](#rillsoft_variance_report_get) | Read variance report | read-only |
 
 ### rillsoft_baseline_create
 
 **Create baseline** · write, destructive · Parameters: `name`, `replaceAll`
 
-Creates a baseline as a snapshot of the current state of the project and selects it. With replaceAll:true the existing baselines are deleted first - that is the destructive part of this tool. Switching between existing baselines goes through rillsoft_baseline_select, and the planned-versus-actual comparison itself through rillsoft_variance_report_get. Refused in a portfolio: there is no baseline there, not even per project. One undo step.
+Creates a baseline as a snapshot of the current state of the project and selects it. With replaceAll:true the existing baselines are deleted first - that is the destructive part of this tool. Switching between existing baselines goes through rillsoft_baseline_select, and the planned-versus-actual comparison itself through rillsoft_view_variance_report_get. Refused in a portfolio: there is no baseline there, not even per project. One undo step.
 
 ### rillsoft_baseline_delete
 
@@ -598,32 +618,26 @@ Reads the baselines of the project (number, name, uuid) and the active selection
 
 **Select baseline** · write · Parameters: `number`\*
 
-Selects the baseline used for the planned-versus-actual comparison. It only moves the selection; no baseline is created or deleted here (rillsoft_baseline_create and rillsoft_baseline_delete do that), and the comparison itself is read through rillsoft_variance_report_get. Refused in a portfolio: there is no baseline there, not even per project. One undo step.
-
-### rillsoft_variance_report_get
-
-**Read variance report** · read-only · Parameters: –
-
-Reads the visible variance view (time_variance, effort_variance or cost_variance) as a flat YAML report: per element the planned value from the active baseline, the actual value from the current computed state, and the variance between them. The scope is that one visible view, not the whole project - rillsoft_view_state_apply switches it, and rillsoft_baseline_select decides which baseline the comparison uses. It takes no parameters. Read-only, no undo step.
+Selects the baseline used for the planned-versus-actual comparison. It only moves the selection; no baseline is created or deleted here (rillsoft_baseline_create and rillsoft_baseline_delete do that), and the comparison itself is read through rillsoft_view_variance_report_get. Refused in a portfolio: there is no baseline there, not even per project. One undo step.
 
 ## Analysis
 
 | Tool | Title | Access |
 |---|---|---|
-| [`rillsoft_analysis_option_list`](#rillsoft_analysis_option_list) | List analysis options | read-only |
-| [`rillsoft_analysis_report_get`](#rillsoft_analysis_report_get) | Read analysis report | read-only |
+| [`rillsoft_view_analysis_report_get`](#rillsoft_view_analysis_report_get) | Read analysis report | read-only |
+| [`rillsoft_view_variance_report_get`](#rillsoft_view_variance_report_get) | Read variance report | read-only |
 
-### rillsoft_analysis_option_list
-
-**List analysis options** · read-only · Parameters: `view`
-
-Reports the supported views with the groupings (named ones and every 2D/3D/4D combination of the grouping menu), presentations and secondary views each of them permits, the value sets for secondaryChart and costCurve, and the view state currently set (view, grouping, presentation, time filter, secondary view). Ask this before rillsoft_view_state_apply to learn which combinations exist; pass view to get only the one view you need. Read-only, no undo step.
-
-### rillsoft_analysis_report_get
+### rillsoft_view_analysis_report_get
 
 **Read analysis report** · read-only · Parameters: –
 
-Reads the resource or capacity view currently visible as a flat YAML report: reference lists plus items carrying demand (and in capacity views supply) in the time grid of the visible calendar scale. The scope is that one visible view, not the whole project - which view it is comes from rillsoft_view_state_get, and rillsoft_view_state_apply switches it. It takes no parameters. Read-only, no undo step.
+Reads the resource or capacity view currently visible as a flat YAML report: reference lists plus items carrying demand (and in capacity views supply, overload and shortfall) in the time grid of the visible calendar scale. The scope is that one visible view, not the whole project - which view it is comes from rillsoft_view_state_get, and rillsoft_view_state_apply switches it. It takes no parameters. Read-only, no undo step.
+
+### rillsoft_view_variance_report_get
+
+**Read variance report** · read-only · Parameters: –
+
+Reads the visible variance view (time_variance, effort_variance or cost_variance) as a flat YAML report: per element the planned value from the active baseline, the actual value from the current computed state, and the variance between them. The scope is that one visible view, not the whole project - rillsoft_view_state_apply switches it, and rillsoft_baseline_select decides which baseline the comparison uses. It takes no parameters. Read-only, no undo step.
 
 ## Portfolios
 
@@ -642,7 +656,7 @@ Reads the resource or capacity view currently visible as a flat YAML report: ref
 
 **Open portfolio file** · write, destructive · Parameters: `path`\*, `discardChanges`
 
-Opens exactly one file portfolio (.rpp), which is a list of project files, and replaces the current project. A single project file (.rpj) is refused; rillsoft_project_file_open covers that. The answer carries portfolio:true and projects[] (uuid, name, path, readOnly); lines of the .rpp that point nowhere end up in skipped[], anything else the loader has to say in note. Inside a portfolio the tools work as in a single project, with the limits of the user interface: nothing is created directly below the portfolio, no task or subproject changes its project, no dependency crosses the project boundary in a file portfolio, no baseline, no 'save as'; rillsoft_portfolio_project_files_save writes the changed projects back. No undo step.
+Opens exactly one file portfolio (.rpp), which is a list of project files, and replaces the current project. A single project file (.rpj) is refused; rillsoft_project_file_open covers that. Also refused while the resource pool comes from the Rillsoft Integration Server; rillsoft_portfolio_ris_open covers that. The answer carries portfolio:true and projects[] (uuid, name, path, readOnly); lines of the .rpp that point nowhere end up in skipped[], anything else the loader has to say in note. Inside a portfolio the tools work as in a single project, with the limits of the user interface: nothing is created directly below the portfolio, no task or subproject changes its project, no dependency crosses the project boundary in a file portfolio, no baseline, no 'save as'; rillsoft_portfolio_project_files_save writes the changed projects back. No undo step - the command history starts over.
 
 ### rillsoft_portfolio_project_files_save
 
@@ -705,7 +719,7 @@ Renames a portfolio of the logged-in client on the Rillsoft Integration Server a
 
 **Attach RIS document** · write · Parameters: `folderId`\*, `path`\*, `description`, `uuid`
 
-Stores a local file as a new document in the document management of the Rillsoft Integration Server and hangs it on a task, a subproject or the project itself - the 'Add' button of the documents page. Today the server accepts documents on tasks only: a subproject or the project itself answers ris_not_found (the text says why), so give the uuid of a task. Takes effect on the server at once: no undo step, the project itself is not marked as changed, and rillsoft_history_undo does not take it back; rillsoft_document_ris_delete removes it. Requires the project to be stored on the server (rillsoft_project_ris_save_as first for a new one), the DMS license function and the create role; refused in an open portfolio, as in the documents dialog; the answer is the document as the server holds it afterwards.
+Stores a local file as a new document in the document management of the Rillsoft Integration Server and hangs it on a task, a subproject or the project itself - the 'Add' button of the documents page. An older Integration Server accepts documents on tasks only and answers ris_not_found for a subproject or the project (the text says so). Takes effect on the server at once: no undo step, the project itself is not marked as changed, and rillsoft_history_undo does not take it back; rillsoft_document_ris_delete removes it. Requires the project to be stored on the server (rillsoft_project_ris_save_as first for a new one), the DMS license function and the create role; refused in an open portfolio, as in the documents dialog; the answer is the document as the server holds it afterwards.
 
 ### rillsoft_document_ris_delete
 
@@ -765,67 +779,65 @@ Renames a project folder of the logged-in client on the Rillsoft Integration Ser
 
 | Tool | Title | Access |
 |---|---|---|
+| [`rillsoft_history_list`](#rillsoft_history_list) | List undo and redo steps | read-only |
 | [`rillsoft_history_redo`](#rillsoft_history_redo) | Redo command | write |
 | [`rillsoft_history_undo`](#rillsoft_history_undo) | Undo command | write, destructive |
 | [`rillsoft_property_panel_close`](#rillsoft_property_panel_close) | Close property sheet | read-only |
 | [`rillsoft_property_panel_get`](#rillsoft_property_panel_get) | Read property sheet | read-only |
 | [`rillsoft_property_panel_open`](#rillsoft_property_panel_open) | Open property sheet | read-only |
-| [`rillsoft_row_selection_apply`](#rillsoft_row_selection_apply) | Apply row selection | read-only |
-| [`rillsoft_row_selection_get`](#rillsoft_row_selection_get) | Read row selection | read-only |
 | [`rillsoft_session_dialogs_set`](#rillsoft_session_dialogs_set) | Set recording mode for message boxes | read-only |
-| [`rillsoft_timescale_apply`](#rillsoft_timescale_apply) | Apply time scale | write |
+| [`rillsoft_session_state_get`](#rillsoft_session_state_get) | Show the current state | read-only |
 | [`rillsoft_view_columns_apply`](#rillsoft_view_columns_apply) | Apply columns of the view | read-only |
 | [`rillsoft_view_columns_get`](#rillsoft_view_columns_get) | Read columns of the view | read-only |
 | [`rillsoft_view_favorite_create`](#rillsoft_view_favorite_create) | Create favourite view | write |
 | [`rillsoft_view_favorite_delete`](#rillsoft_view_favorite_delete) | Delete favourite view | write, destructive |
 | [`rillsoft_view_favorite_list`](#rillsoft_view_favorite_list) | List favourite views | read-only |
 | [`rillsoft_view_favorite_select`](#rillsoft_view_favorite_select) | Select favourite view | write |
+| [`rillsoft_view_options_get`](#rillsoft_view_options_get) | List analysis options | read-only |
+| [`rillsoft_view_row_calendar_get`](#rillsoft_view_row_calendar_get) | Read day shading of a row | read-only |
+| [`rillsoft_view_row_selection_apply`](#rillsoft_view_row_selection_apply) | Apply row selection | read-only |
+| [`rillsoft_view_row_selection_get`](#rillsoft_view_row_selection_get) | Read row selection | read-only |
 | [`rillsoft_view_state_apply`](#rillsoft_view_state_apply) | Apply view state | write |
 | [`rillsoft_view_state_get`](#rillsoft_view_state_get) | Read view state | read-only |
+| [`rillsoft_view_timescale_apply`](#rillsoft_view_timescale_apply) | Apply time scale | write |
 | [`rillsoft_window_layout_apply`](#rillsoft_window_layout_apply) | Apply window layout | read-only |
 | [`rillsoft_window_layout_get`](#rillsoft_window_layout_get) | Read window layout | read-only |
 
+### rillsoft_history_list
+
+**List undo and redo steps** · read-only · Parameters: –
+
+Lists the steps rillsoft_history_undo would take back, the next one first, and the steps rillsoft_history_redo would restore - the same rows as the lists at the Undo and Redo buttons. Each step names its command and, when it was made over MCP, the tool that made it; steps made in the user interface have no tool. Use it before undoing several steps to see how far to go, and before undoing anything after other commands or user actions - some commands clear the history, and then the earlier steps are gone. The revision in the answer identifies this state of the history; pass it as expectedRevision to rillsoft_history_undo or rillsoft_history_redo so that the call only runs when nothing has changed in between. Read-only, no undo step; it also works while an optimization result is pending.
+
 ### rillsoft_history_redo
 
-**Redo command** · write · Parameters: –
+**Redo command** · write · Parameters: `expectedRevision`, `steps`
 
-Redoes the undo step taken back last and reports the command that was redone. The counterpart to rillsoft_history_undo; it restores the step and takes nothing away, which is why it carries no destructive hint. One undo step.
+Redoes the undo step taken back last and reports the command that was redone together with the MCP tool that made it. The counterpart to rillsoft_history_undo; it restores the step and takes nothing away, which is why it carries no destructive hint. A new edit after undo empties the redo list; expectedRevision (from rillsoft_history_list or the undo answer) refuses the call with state_changed when the history has changed since. The answer names the steps actually taken and the revision afterwards; a technical failure is an error with _meta.completedSteps. Takes the requested number of existing history steps; reports the last step taken. Does not create an additional undo step.
 
 ### rillsoft_history_undo
 
-**Undo command** · write, destructive · Parameters: –
+**Undo command** · write, destructive · Parameters: `expectedRevision`, `steps`
 
-Undoes the last undo step, including changes made in the user interface, and reports the command that was undone. It walks the command history of the open project; it is not a way to undo a save, and the resource pool has no undo step at all - there the unit of work is closed without saving instead. Taking the step back again goes through rillsoft_history_redo. One undo step.
+Undoes the last undo step, including changes made in the user interface, and reports the command that was undone together with the MCP tool that made it. It walks the command history of the open project; rillsoft_history_list shows what it would take back. It is not a way to undo a save, it does not reverse what a tool wrote to the Integration Server at once, and the resource pool has no undo step at all - there the unit of work is closed without saving instead. Some commands clear the history (their descriptions say so); a step that is no longer listed cannot be taken back, and with an empty history the call is refused and nothing changes. The user can change the history between your calls: pass the revision from rillsoft_history_list as expectedRevision, and a changed history refuses the call with state_changed instead of taking back a different step. The answer names the steps actually taken and the revision afterwards; if a step fails technically the call is an error whose _meta.completedSteps tells how many were taken before. Taking the step back again goes through rillsoft_history_redo. Takes the requested number of existing history steps; reports the last step taken. Does not create an additional undo step.
 
 ### rillsoft_property_panel_close
 
 **Close property sheet** · read-only · Parameters: –
 
-Switches the property sheet back to the info sheet. Where the info sheet is open already it does nothing, and that is not an error. No undo step, no change to the project. It answers like rillsoft_property_panel_get.
+Switches the property sheet back to the info sheet. Where the info sheet is open already it does nothing, and that is not an error. Refused while the user has input in the sheet that is not applied yet. No undo step, no change to the project. It answers like rillsoft_property_panel_get.
 
 ### rillsoft_property_panel_get
 
 **Read property sheet** · read-only · Parameters: –
 
-Reads the property sheet in the info window: type (info, task, project, subproject, portfolio, combination, other), uuid, number and name of the element shown, activeTab, availableTabs[] and infoPanelVisible. Read-only, no undo step.
+Reads the property sheet in the info window: type (info, task, project, subproject, portfolio, combination, resource, other), uuid, number and name of the element shown, activeTab, availableTabs[] and infoPanelVisible. For a resource the block resource names it together with project range, period, list filters and selected task. pendingChanges tells whether the user has input there that is not applied yet. The tasks themselves come from rillsoft_resource_usage_list. Read-only, no undo step.
 
 ### rillsoft_property_panel_open
 
-**Open property sheet** · read-only · Parameters: `number`, `tab`, `uuid`
+**Open property sheet** · read-only · Parameters: `assignedOnly`, `from`, `matchingRoleOnly`, `number`, `projectUuid`, `resourceId`, `tab`, `taskNumber`, `taskUuid`, `to`, `type`, `uuid`
 
-Shows a task, a subproject or the project in the property sheet of the info window, optionally on a named tab. A hidden info window is shown for that (for the running session only). The element gets selected and scrolled into view along the way - the selection is part of the picture. Purely navigational: values are set through rillsoft_task_update, rillsoft_subproject_update and the other writing tools. No undo step, no change to the project. It answers like rillsoft_property_panel_get.
-
-### rillsoft_row_selection_apply
-
-**Apply row selection** · read-only · Parameters: `row`\*
-
-Selects one row of the visible resource or capacity view - the same effect as clicking it. The row is scrolled into view and the property sheet of the info window follows, exactly as it does on a click. A row whose parent is collapsed is not addressable; open it first through rillsoft_outline_apply. In any other view the call fails and points at rillsoft_view_state_apply. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. What it does change is the way the project is displayed: the selected row is stored with the project, and going through the user interface marks the document as changed, so a later save writes it along. Pass taskUuid inside row to select a task listed under that row instead of the row itself - the detail rows have no coordinate of their own, they hang below their group row; that is what makes the gantt secondary view show the task with its links. It answers like rillsoft_row_selection_get.
-
-### rillsoft_row_selection_get
-
-**Read row selection** · read-only · Parameters: –
-
-Reads which row of the visible resource or capacity view is selected, in the same coordinates the report uses per row. selected:false means none is. In any other view the call fails and points at rillsoft_view_state_apply. Read-only, no undo step.
+Shows a task, a subproject, the project or a resource in the property sheet of the info window, optionally on a named tab. A hidden info window is shown for that (for the running session only). An element gets selected and scrolled into view along the way. A resource (type, resourceId) is opened through its row in the visible resource or capacity view, like a click, on the tab with the tasks it is or could be assigned to; without such a row the call is refused. rillsoft_view_state_apply sets the view; in the capacity views people and machines are rows under their role, which rillsoft_view_outline_apply expands. Purely navigational: nothing is assigned or changed here - rillsoft_task_update, rillsoft_resource_usage_set and the other writing tools do that. Refused while the user has input in the sheet that is not applied yet (pendingChanges). No undo step, no change to the project. It answers like rillsoft_property_panel_get.
 
 ### rillsoft_session_dialogs_set
 
@@ -833,11 +845,11 @@ Reads which row of the visible resource or capacity view is selected, in the sam
 
 Switches the recording mode of this session: with visible true, every following call that would show a message box in the user interface - a warning, a hint, the question about moving fixed dates - shows the real box on screen for screenshots, and a timer closes it after autoCloseSeconds with the answer chosen by autoAnswer. A person who clicks earlier wins. The call that showed a box returns only once the box is closed, so run it in the background and take the picture meanwhile; every other tools/call sent while a box stands is refused with dialog_open and the remaining seconds. Each box shown is reported in _meta.dialogs[] of the answer with title, text, buttons, answer and shownMs. After a server start the mode is off. No undo step, no change to the project. It answers with the state now in force.
 
-### rillsoft_timescale_apply
+### rillsoft_session_state_get
 
-**Apply time scale** · write · Parameters: `level`, `subdivision`, `unit`
+**Show the current state** · read-only · Parameters: –
 
-Applies the time scale of the time axis - either through level or through unit plus subdivision. A pure display property: tasks, dates, assignments, calendars and baselines stay untouched. One undo step; a level already set creates none.
+Reports the situation at a glance before anything is changed - the title bar, the info sheet and a pending optimization in one small answer: which document is open (project or portfolio), where it comes from (new, file or Integration Server) together with the tool that saves it, whether there are unsaved changes, whether an optimization result still waits for apply or discard, the visible view with its scope (the whole document, one project or a subproject, and which kinds of filter narrow it), and the counters of the info sheet, which always cover the whole document. scope is context only: each tool's own arguments decide what it works on, and saveTool names the tool, not its arguments or the right to write. No arguments, read-only, no undo step; it also answers while an optimization result is pending. No lists: the details behind the counters come from rillsoft_project_conflict_list, the structure from rillsoft_project_tree_get, the filter details from rillsoft_view_state_get.
 
 ### rillsoft_view_columns_apply
 
@@ -875,17 +887,47 @@ Reads the favourite views of the project (name and the view each one was saved f
 
 Switches the visible view to the favourite view 'name', the same way as the favourites menu: afterwards rillsoft_view_state_get reports 'favorite' next to the underlying view name. It only changes what is shown, nothing in the project - and like every view switch it is no undo step. Creating and deleting favourites go through rillsoft_view_favorite_create and rillsoft_view_favorite_delete.
 
+### rillsoft_view_options_get
+
+**List analysis options** · read-only · Parameters: `view`
+
+Reports the supported views with the groupings (named ones and every 2D/3D/4D combination of the grouping menu), presentations and secondary views each of them permits, the value sets for secondaryChart and costCurve, and the view state currently set (view, grouping, presentation, time filter, secondary view). Ask this before rillsoft_view_state_apply to learn which combinations exist; pass view to get only the one view you need. Read-only, no undo step.
+
+### rillsoft_view_row_calendar_get
+
+**Read day shading of a row** · read-only · Parameters: `from`\*, `resourceId`\*, `to`\*, `type`\*
+
+Reads how the visible resource or capacity view shades each day in the rows of one employee or team: as a working day, as a day off, as an absence or as a half-day absence. Use it to check the display; the hours per day come from rillsoft_view_analysis_report_get, the stored absences, including which half of a day is off, from rillsoft_resource_pool_absence_list and the calendars from rillsoft_calendar_list. The answer is the same whether the row is expanded, collapsed or filtered out. In any other view the call fails and points at rillsoft_view_state_apply. Read-only, no undo step.
+
+### rillsoft_view_row_selection_apply
+
+**Apply row selection** · read-only · Parameters: `row`\*
+
+Selects one row of the visible resource or capacity view - the same effect as clicking it. The row is scrolled into view and the property sheet of the info window follows, exactly as it does on a click. A row whose parent is collapsed is not addressable; open it first through rillsoft_view_outline_apply. In any other view the call fails and points at rillsoft_view_state_apply. No undo step and no change to the plan itself - no task, no assignment, no date moves; that is why this tool counts as read-only. What it does change is the way the project is displayed: the selected row is stored with the project, and going through the user interface marks the document as changed, so a later save writes it along. Pass taskUuid inside row to select a task listed under that row instead of the row itself - the detail rows have no coordinate of their own, they hang below their group row; that is what makes the gantt secondary view show the task with its links. It answers like rillsoft_view_row_selection_get.
+
+### rillsoft_view_row_selection_get
+
+**Read row selection** · read-only · Parameters: –
+
+Reads which row of the visible resource or capacity view is selected, in the same coordinates the report uses per row. selected:false means none is. In any other view the call fails and points at rillsoft_view_state_apply. Read-only, no undo step.
+
 ### rillsoft_view_state_apply
 
-**Apply view state** · write · Parameters: `application`, `baseline`, `note`, `taskFilter`, `timeFilter`, `timescale`, `view`
+**Apply view state** · write · Parameters: `application`, `baseline`, `documentFilter`, `note`, `taskFilter`, `timeFilter`, `timescale`, `view`
 
-Switches the visible view ('view.name', for example gantt or employee) and sets its state - grouping, presentation, secondary view, time and task filter, time scale, application-wide switches - in the shape of the rillsoft_view_state_get answer: reading it and applying it back restores the state exactly. Informational fields (baseline, note, favorite) are ignored; rillsoft_baseline_select is what switches the baseline, and rillsoft_view_favorite_select is what switches to a favourite view. At least one section is required. One undo step.
+Switches the visible view ('view.name', for example gantt or employee) and sets its state - grouping, presentation, secondary view, time, task and document filter, time scale, application-wide switches - in the shape of the rillsoft_view_state_get answer: reading it and applying it back restores the state exactly. Informational fields (baseline, note, favorite) are ignored; rillsoft_baseline_select is what switches the baseline, and rillsoft_view_favorite_select is what switches to a favourite view. At least one section is required. One undo step.
 
 ### rillsoft_view_state_get
 
 **Read view state** · read-only · Parameters: –
 
-Reads the complete visible view state in one answer: 'view' (its name including the task views, grouping, presentation, secondary view together with secondary chart and cost curve; while a favourite view is visible also 'favorite' with its name next to the underlying view), 'timescale', 'timeFilter', 'taskFilter' and 'baseline'. Read-only, no undo step.
+Reads the complete visible view state in one answer: 'view' (its name including the task views, grouping, presentation, secondary view together with secondary chart and cost curve; while a favourite view is visible also 'favorite' with its name next to the underlying view), 'timescale', 'timeFilter', 'taskFilter', 'documentFilter' and 'baseline'. For a first look at what is open, whether it is saved and whether an optimization result waits, rillsoft_session_state_get is the shorter answer. Read-only, no undo step.
+
+### rillsoft_view_timescale_apply
+
+**Apply time scale** · write · Parameters: `level`, `subdivision`, `unit`
+
+Applies the time scale of the time axis - either through level or through unit plus subdivision. A pure display property: tasks, dates, assignments, calendars and baselines stay untouched. One undo step; a level already set creates none.
 
 ### rillsoft_window_layout_apply
 

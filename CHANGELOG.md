@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (Rillsoft Project 11)
+
+- Tool catalogue regenerated from Rillsoft Project 11.0.631.0, a build before the
+  release (124 tools): 27 tool names of version 10 are gone, 33 are new. To be
+  regenerated from the released build before publishing.
+- `scripts/generate_tools.py`: sections for the new `rillsoft_view_…` names; the
+  output schema of `rillsoft_project_tree_get` stays in `tools-list.json`, because
+  the schemas no longer fit into one file below 256 KiB. The launcher needs no
+  change. File sizes are now checked before anything is written.
+
 ## 2026-12-26
 
 - README EN/DE: section "Install via npx" removed, because the npm package is

@@ -11,9 +11,10 @@ the session with DELETE; it changes nothing in the open project.
 
 Writes:
     tools-list.json       raw tools/list result with serverInfo and capture date,
-                          without the output schemas, one tool per line
+                          one tool per line, without the output schemas (only the
+                          largest stay here when the second file would be too big)
     tools-output-schemas.json
-                          the output schema of every tool by name, one per line;
+                          the output schemas by tool name, one per line;
                           launcher.js merges both files back into tools/list.
                           Split so that no file of the Claude plugin exceeds
                           256 KiB (directory review limit)
@@ -39,15 +40,23 @@ PROTOCOL = "2025-06-18"
 # stable; rillsoft.ai translates the title through the i18n key tools_section_<id>.
 SECTIONS = [
     ("projects", "Projects and files", ["project"]),
-    ("structure", "Structure: subprojects, elements and outline", ["subproject", "element", "fixed", "outline"]),
+    ("structure", "Structure: subprojects, elements and outline", ["subproject", "element"]),
     ("tasks", "Tasks, assignments and progress", ["task"]),
     ("resources", "Resources and resource pool", ["resource", "machine"]),
     ("calendars", "Calendars", ["calendar"]),
-    ("baselines", "Baselines and variance", ["baseline", "variance"]),
-    ("analysis", "Analysis", ["analysis"]),
+    ("baselines", "Baselines and variance", ["baseline"]),
+    ("analysis", "Analysis", []),
     ("portfolios", "Portfolios", ["portfolio"]),
     ("ris-documents", "RIS documents and folders", ["document", "folder"]),
-    ("view", "View, window and session", ["view", "timescale", "row", "property", "window", "history", "session"]),
+    ("view", "View, window and session", ["view", "property", "window", "history", "session"]),
+]
+
+# Since Rillsoft Project 11 the view family carries its object in the third part of
+# the name (rillsoft_view_outline_get). These prefixes go before the table above.
+PREFIXES = [
+    ("rillsoft_view_analysis_report_", "analysis"),
+    ("rillsoft_view_variance_report_", "analysis"),
+    ("rillsoft_view_outline_", "structure"),
 ]
 
 RIS_NOTE = (
@@ -113,14 +122,17 @@ def params(tool):
     return [{"name": n, "required": n in required} for n in names]
 
 
+def section_of(name):
+    for prefix, sid in PREFIXES:
+        if name.startswith(prefix):
+            return sid
+    return next((sid for sid, _, keys in SECTIONS if name.split("_")[1] in keys), "other")
+
+
 def catalogue(data):
     tools = sorted(data["tools"], key=lambda t: t["name"])
-    sections, seen = [], set()
-    for sid, title, keys in SECTIONS:
-        items = [t for t in tools if t["name"].split("_")[1] in keys]
-        seen.update(t["name"] for t in items)
-        sections.append((sid, title, items))
-    sections.append(("other", "Other", [t for t in tools if t["name"] not in seen]))
+    sections = [(sid, title, [t for t in tools if section_of(t["name"]) == sid])
+                for sid, title in [(s[0], s[1]) for s in SECTIONS] + [("other", "Other")]]
     kinds = [access(t) for t in tools]
     return {
         "version": data["serverInfo"]["version"],
@@ -191,6 +203,7 @@ def write(path, text):
 
 
 FILE_LIMIT = 256 * 1024  # bytes per file in the Claude plugin directory
+FILE_RESERVE = 8 * 1024  # room for growth before a schema has to move
 
 
 def compact(value):
@@ -231,24 +244,31 @@ def save_tools(data):
         if "outputSchema" in tool:
             schemas[tool["name"]] = tool.pop("outputSchema")
         tools.append(tool)
+    def schema_text():
+        items = list(schemas.items())
+        lines = ['{"note":"outputSchema of the tools in tools-list.json, by name; '
+                 'launcher.js merges both files into tools/list","outputSchemas":{']
+        lines += [compact(k) + ":" + compact(v) + ("," if i < len(items) - 1 else "")
+                  for i, (k, v) in enumerate(items)]
+        return "\n".join(lines + ["}}"]) + "\n"
+
+    # Too large for one file: the largest output schemas stay in tools-list.json. The
+    # merge (here, launcher.js, client-test.js) keeps a schema that is already in place.
+    by_name = {t["name"]: t for t in tools}
+    while len(schema_text().encode("utf-8")) > FILE_LIMIT - FILE_RESERVE:
+        name = max(schemas, key=lambda n: (len(compact(schemas[n])), n))
+        by_name[name]["outputSchema"] = schemas.pop(name)
     if merge_tools({**head, "tools": tools}, schemas) != data or any(
             list(t) != sorted(t) for t in data["tools"]):
         raise SystemExit("tools/list does not survive the split (key order changed?); not written")
     lines = [compact(head)[:-1] + ',"tools":[']
     lines += [compact(t) + ("," if i < len(tools) - 1 else "") for i, t in enumerate(tools)]
-    lines += ["]}"]
-    list_text = "\n".join(lines) + "\n"
-    items = list(schemas.items())
-    lines = ['{"note":"outputSchema of every tool in tools-list.json, by name; '
-             'launcher.js merges both files into tools/list","outputSchemas":{']
-    lines += [compact(k) + ":" + compact(v) + ("," if i < len(items) - 1 else "")
-              for i, (k, v) in enumerate(items)]
-    lines += ["}}"]
-    schema_text = "\n".join(lines) + "\n"
-    for path, text in ((JSON_FILE, list_text), (SCHEMA_FILE, schema_text)):
+    texts = ((JSON_FILE, "\n".join(lines + ["]}"]) + "\n"), (SCHEMA_FILE, schema_text()))
+    for path, text in texts:
         size = len(text.encode("utf-8"))
         if size >= FILE_LIMIT:
-            raise SystemExit(f"{path.name}: {size} bytes, limit {FILE_LIMIT}; not written")
+            raise SystemExit(f"{path.name}: {size} bytes, limit {FILE_LIMIT}; nothing written")
+    for path, text in texts:
         write(path, text)
 
 
