@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+- README EN/DE: section "Install via npx" removed, because the npm package is
+  not published yet. The launcher itself is unchanged and still used by the
+  plugins.
+
 ## 2026-11-08
 
 - `tools-list.json` (665 KB) is split for the Claude plugin directory, which

@@ -14,8 +14,8 @@ machines and material, candidate search and staffing assistants, capacity
 analysis, baselines and plan/actual comparison, progress and status date, the
 resource pool, undo and redo.
 
-This repository contains **documentation, client configuration and the npm
-launcher** (`launcher.js`, see [Install via npx](#install-via-npx-launcher)).
+This repository contains **documentation, client configuration and the
+launcher** (`launcher.js`, see [Install as Claude plugin](#install-as-claude-plugin)).
 The server itself is part of the Rillsoft Project 10 desktop application; the
 launcher only forwards to it, and there is no hosted endpoint.
 
@@ -95,39 +95,6 @@ it back with Ctrl+Z like any of your own edits.
 
 Step by step with success checks: [Get started](https://rillsoft.ai/en/get-started/).
 
-## Install via npx (launcher)
-
-For catalogues, registries and clients that only start stdio servers there is
-an npm package,
-[`@rillsoft/rillsoft-project-mcp`](https://www.npmjs.com/package/@rillsoft/rillsoft-project-mcp),
-built from this repository. It is a launcher, not the server:
-
-- **With Rillsoft Project 10 running** it forwards every request over stdio to
-  the endpoint `http://127.0.0.1:3928/mcp`. The address is fixed; there is no
-  environment variable for the address and no API key. If an API key is set in
-  Rillsoft Project, the launcher reports the `401` – use the HTTP configuration
-  above instead. For diagnostics only, `RILLSOFT_MCP_LOG=<file>` writes the
-  requests and answers of a session to a log file.
-- **Without Rillsoft Project** (not running, or not Windows) it answers
-  `initialize` and `tools/list` itself from `tools-list.json` – the same 118
-  tools as the program – and every `tools/call` with `isError: true` and a
-  hint. This is what lets catalogues show the tools on Linux.
-
-```json
-{
-  "mcpServers": {
-    "rillsoft-project": {
-      "command": "npx",
-      "args": ["-y", "@rillsoft/rillsoft-project-mcp"]
-    }
-  }
-}
-```
-
-Requires Node.js 18 or later; real results only on Windows with Rillsoft
-Project 10 running. Customers do not need the launcher: the configurations
-above connect directly to the running program.
-
 ## Install as Claude plugin
 
 This repository is also a plugin for Claude Code and Cowork (`.claude-plugin/`).
@@ -140,7 +107,7 @@ In Claude Code:
 What the plugin does on your machine:
 
 - It starts one local MCP server, `node ${CLAUDE_PLUGIN_ROOT}/launcher.js`
-  (Node.js 18 or later), the same launcher as the npm package above.
+  (Node.js 18 or later).
 - The launcher talks only to `http://127.0.0.1:3928/mcp`, the MCP endpoint of
   Rillsoft Project 10 running on the same computer. It sends no data anywhere
   else, collects no telemetry, needs no account and no API key.
